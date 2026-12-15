@@ -1,0 +1,14 @@
+data/
+build_tmp/
+dist/
+tools/*.exe
+__pycache__/
+*.pyc
+*.spec
+ui_test_out.txt
+tests/ui_shot_*.png
+tests/web_shot_*.png
+.env
+*.log
+data-backup/
+*.tmp

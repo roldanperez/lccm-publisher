@@ -1,0 +1,5 @@
+# Web app uses only the Python standard library.
+# yt-dlp: Facebook downloads. faster-whisper: local transcription for auto-titles.
+# (The packaged exe bundles both.)
+yt-dlp>=2024.0
+faster-whisper>=1.0

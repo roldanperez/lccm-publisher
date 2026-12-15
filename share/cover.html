@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1600px; height: 900px; overflow: hidden;
+    font-family: "Segoe UI", Arial, sans-serif; color: #f5f1e6;
+    background: radial-gradient(1100px 620px at 18% 8%, #1d3a2f 0%, #0d1622 55%, #0a1119 100%);
+    padding: 72px 84px;
+  }
+  .top { display: flex; align-items: center; gap: 22px; }
+  .top img { width: 104px; height: 104px; border-radius: 50%; border: 3px solid #e3a82b; background: #fff; }
+  .org { font-size: 30px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #e8c877; }
+  .org-sub { font-size: 24px; color: #b9c4bb; margin-top: 6px; letter-spacing: .04em; }
+  h1 { font-size: 118px; line-height: 1.02; margin-top: 64px; font-weight: 800; }
+  h1 .gold { color: #e3a82b; }
+  .tag { font-size: 34px; line-height: 1.35; color: #d7ded4; margin-top: 26px; max-width: 1150px; }
+  .cards { display: flex; gap: 22px; margin-top: 66px; }
+  .card {
+    flex: 1; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14);
+    border-top: 6px solid #e3a82b; border-radius: 18px; padding: 26px 24px;
+  }
+  .card .t { font-size: 27px; font-weight: 700; margin-bottom: 10px; }
+  .card .d { font-size: 21px; line-height: 1.4; color: #c3cec2; }
+  .foot { margin-top: 58px; font-size: 22px; color: #93a294; letter-spacing: .03em; }
+  .foot b { color: #e8c877; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <img src="../dcc_app/web/static/logo.jpg" alt="">
+    <div>
+      <div class="org">Life in Christ San Pablo</div>
+      <div class="org-sub">Life in Christ Christian Ministries &bull; San Pablo City</div>
+    </div>
+  </div>
+  <h1>LCCM <span class="gold">Publisher</span></h1>
+  <p class="tag">Every preaching, live stream, and worship service — automatically prepared for<br>
+  <b>YouTube</b> and <b>Spotify</b>, straight from our Facebook page.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="t">&#128250; YouTube Premieres</div>
+      <div class="d">Sunday services premiere daily at <b>7:00 PM</b> — one preaching every evening.</div>
+    </div>
+    <div class="card">
+      <div class="t">&#127911; Spotify Podcast</div>
+      <div class="d">Trimmed preaching videos with transcript-based titles, published as podcast episodes.</div>
+    </div>
+    <div class="card">
+      <div class="t">&#9889; Automatic</div>
+      <div class="d">New Facebook videos are fetched every 12 hours — the media team just reviews and publishes.</div>
+    </div>
+  </div>
+  <p class="foot">Media Ministry &bull; <b>#LifeInChristSanPablo</b> &bull; Watch, listen, and share the Word</p>
+</body>
+</html>

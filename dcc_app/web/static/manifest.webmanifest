@@ -1,0 +1,22 @@
+{
+  "name": "LCCM Publisher — Life in Christ San Pablo",
+  "short_name": "LCCM Publisher",
+  "description": "Facebook preaching videos to Lifestream/YouTube files and a Spotify podcast RSS feed.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "categories": ["productivity", "utilities"],
+  "background_color": "#0d1622",
+  "theme_color": "#0d1622",
+  "icons": [
+    { "src": "/icons/icon-192-v2.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512-v2.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512-v2.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/shots/fetch-1280.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Fetch videos from the church Facebook page" },
+    { "src": "/shots/podcast-1280.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Podcast episodes published on Spotify" }
+  ]
+}

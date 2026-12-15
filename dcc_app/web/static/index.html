@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1622">
+<title>LCCM Publisher — Life in Christ San Pablo</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192-v2.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="layout">
+  <aside id="sidebar">
+    <div class="brand-row">
+      <img src="/logo.jpg" alt="Life in Christ Christian Ministries logo" class="brand-logo">
+      <div>
+        <div class="brand">LCCM Publisher</div>
+        <div class="brand-sub">Life in Christ San Pablo<br>Video &amp; Podcast</div>
+      </div>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-page="fetch">1&nbsp;&nbsp;Fetch Videos</button>
+      <button class="nav-btn" data-page="review">2&nbsp;&nbsp;Review &amp; Trim</button>
+      <button class="nav-btn" data-page="podcast">3&nbsp;&nbsp;Podcast Feed</button>
+      <button class="nav-btn" data-page="youtube">4&nbsp;&nbsp;YouTube</button>
+      <button class="nav-btn" data-page="settings">5&nbsp;&nbsp;Settings</button>
+    </nav>
+    <div class="spacer"></div>
+    <button id="install-app-btn" class="primary" type="button" hidden style="width:100%;margin-bottom:8px" title="Install LCCM Publisher as an app on this PC — no browser tab needed">⬇ Install app</button>
+    <div id="tool-status" class="tool-status">Checking tools…</div>
+  </aside>
+
+  <main id="content">
+    <div id="status-bar" class="status-bar">
+      <span class="status-chip" id="chip-tools">Tools …</span>
+      <span class="status-chip" id="chip-feed">Podcast feed …</span>
+      <button class="status-chip" id="chip-jobs" type="button" title="Background jobs — click to view the activity log">Jobs …</button>
+      <button class="status-chip" id="chip-storage" type="button" title="Storage usage — click for details">Storage …</button>
+      <button class="status-chip" id="chip-premiere" type="button" title="Open the YouTube queue">Next premiere …</button>
+    </div>
+    <!-- ======================= PAGE 1: FETCH ======================= -->
+    <section id="page-fetch" class="page active">
+      <h2>1 · Fetch videos from Facebook</h2>
+      <p class="hint">Scan to see recent videos and live streams from Life in Christ San Pablo, then download the ones you need.</p>
+
+      <fieldset>
+        <legend>Scan the church page</legend>
+        <p class="hint" style="margin-top:0">One click — scan Life in Christ San Pablo for recent videos and live streams.
+        Defaults are already set (signed-in LifeStream profile); you normally don’t need to change anything below.
+        New videos are also fetched automatically every 12 hours while the app runs (Settings → auto-fetch).</p>
+        <button id="scan-btn" class="primary big">Scan page for videos</button>
+        <p class="hint">Scan defaults (login profile, page, limit) are in
+        <button type="button" class="link-btn" data-goto="settings">Settings</button> — usually no need to change them.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Add one video / live link (most reliable)</legend>
+        <div class="row">
+          <label for="single-url">Facebook video URL</label>
+          <input id="single-url" type="url" placeholder="https://www.facebook.com/LifeInChristSanPablo/videos/… or fb.watch/…" style="flex:1">
+          <button id="fetch-info-btn">Read video info</button>
+        </div>
+      </fieldset>
+
+      <div id="fetch-error" class="error-banner" hidden>
+        <span id="fetch-error-text"></span>
+        <button id="fetch-error-close" type="button" aria-label="Dismiss">×</button>
+      </div>
+
+      <div class="section-head">
+        <span><b>Videos</b> <span class="hint">(tick new ones to download; downloaded ones are ready to post/review)</span></span>
+        <span class="row">
+          <input id="library-filter" type="search" placeholder="Filter videos…" style="width:230px">
+          <button id="clear-found-btn" title="Remove not-yet-downloaded videos from this list (your downloaded videos and files are untouched)">Clear list</button>
+          <button id="download-btn" class="primary">Download ticked videos</button>
+          <button id="cancel-download-btn" class="danger" disabled>Cancel</button>
+          <button id="open-downloads-btn">Open downloads folder</button>
+        </span>
+      </div>
+      <progress id="fetch-progress" value="0" max="100"></progress> <span class="hint" id="fetch-progress-label"></span>
+      <div id="library-grid" class="card-grid"></div>
+      <p id="library-empty" class="hint" hidden>No videos yet — scan above or paste a link, then Download.</p>
+    </section>
+
+    <!-- ======================= PAGE 2: REVIEW ======================= -->
+    <section id="page-review" class="page">
+      <h2>2 · Review &amp; trim</h2>
+      <p id="review-placeholder" class="hint">No video loaded yet. Go to <b>1 · Fetch Videos</b>, download a video,
+      then click <b>Proceed to review</b> on its card.</p>
+      <p id="now-reviewing" class="now-reviewing" hidden></p>
+
+      <div class="video-frame">
+        <video id="player" playsinline preload="metadata"></video>
+      </div>
+      <div class="transport row">
+        <button id="play-btn">▶ Play</button>
+        <input id="seek-slider" type="range" min="0" max="0" value="0" step="0.1" style="flex:1">
+        <span id="time-label">00:00:00.000 / 00:00:00.000</span>
+        <select id="speed-select">
+          <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+          <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+        </select>
+      </div>
+
+      <canvas id="timeline" width="900" height="118" title="Drag IN/OUT handles · click to seek · drag selection to move"></canvas>
+      <p class="hint">Drag the green IN / red OUT handles, click the waveform to seek, or press
+      <b>I</b> / <b>O</b> at the playhead while the video is focused.</p>
+
+      <div class="row trim-row">
+        <label for="in-edit">In point</label>
+        <input id="in-edit" type="text" value="00:00:00.000">
+        <button id="set-in-btn">Set In at playhead [I]</button>
+        <label for="out-edit">Out point</label>
+        <input id="out-edit" type="text" value="00:00:00.000">
+        <button id="set-out-btn">Set Out at playhead [O]</button>
+        <label class="check"><input id="loop-check" type="checkbox"> Loop preview of selected range</label>
+        <span id="trimmed-label"><b>Selected: —</b></span>
+        <span class="hint">Transcription + title/description suggestions happen in the Trim step below.</span>
+      </div>
+
+      <div class="card">
+        <div class="grid-form">
+          <label for="title-edit">Video / episode title</label>
+          <input id="title-edit" type="text">
+          <label for="desc-edit">Description (YouTube + podcast)</label>
+          <textarea id="desc-edit" rows="4"></textarea>
+          <label for="tags-edit">Tags</label>
+          <div class="row">
+            <input id="tags-edit" type="text" placeholder="preaching, worship, Life in Christ San Pablo, …" style="flex:1">
+            <label for="episode-spin">Episode # (0 = none)</label>
+            <input id="episode-spin" type="number" min="0" value="0" style="width:90px">
+            <label class="check"><input id="explicit-check" type="checkbox"> Explicit</label>
+          </div>
+        </div>
+      </div>
+
+      <div id="titles-panel" class="card" hidden>
+        <b>Suggested titles from transcript</b> <span class="hint">(click one to use it as the episode title — do this before publishing)</span>
+        <div id="titles-list" class="row" style="margin-top:8px"></div>
+        <p id="claude-desc-preview" class="hint" hidden style="margin-top:8px;white-space:pre-line"></p>
+      </div>
+
+      <fieldset>
+        <legend>Trim &amp; export (separate steps)</legend>
+        <div class="export-grid">
+          <label class="check"><input id="include-audio-check" type="checkbox" checked> Podcast video (MP4) — upload to Spotify later from the Podcast page (same trimmed file, no separate audio)</label>
+          <label class="check"><input id="accurate-radio" type="radio" name="trim-mode" checked> Accurate trim (re-encode, frame-exact — recommended)</label>
+          <label class="check"><input id="fast-radio" type="radio" name="trim-mode"> Fast copy (starts at nearest keyframe)</label>
+          <label class="check"><input id="transcribe-check" type="checkbox" checked> Trim step also transcribes &amp; generates title + description suggestions</label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="trim-btn" class="big">1 · Trim</button>
+          <span id="trim-state" class="hint">Not trimmed yet — set IN/OUT, then click Trim.</span>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="export-btn" class="primary big" disabled>2 · Export episode</button>
+          <span class="hint">Uses the trimmed file + the title above. Exporting does not publish.</span>
+        </div>
+        <p class="hint"><b>Order:</b> 1) <b>Trim</b> renders the selected range, transcribes it, and generates title + description
+        suggestions. 2) Pick/edit the title, then <b>Export</b> creates the episode from the trimmed file. 3) Update the title
+        if needed (click a suggestion, or <b>Edit title</b> on the Podcast page). 4) <b>Publish</b> on the <b>Podcast</b> page
+        with that episode’s <b>Upload to Spotify</b> button.
+        Loudness, bitrate and Whisper-model defaults live in
+        <button type="button" class="link-btn" data-goto="settings">Settings</button>.</p>
+      </fieldset>
+      <progress id="export-progress" value="0" max="100"></progress> <span class="hint" id="export-progress-label"></span>
+      <div class="row">
+        <span id="export-result" style="flex:1"></span>
+        <button id="open-podcast-folder-btn">Open podcast folder</button>
+      </div>
+    </section>
+
+    <!-- ======================= PAGE 3: PODCAST ======================= -->
+    <section id="page-podcast" class="page">
+      <h2>3 · Podcast (Spotify)</h2>
+      <p class="hint"><b>Publishing happens here</b> — the last step, after Trim → Export on Review &amp; Trim.
+      Still need to change the title? Click <b>Edit title</b> on the episode’s row first, then click its
+      <b>Upload to Spotify</b> button to publish. “Published” in the Spotify column means it is live on your Spotify show.<br>
+      This page is also for retries and deleting produced episodes. The local RSS archive is under Advanced.</p>
+
+      <details class="advanced">
+        <summary>Advanced: local RSS feed server &amp; tunnel (optional archive — not needed for Spotify uploads)</summary>
+      <fieldset style="margin-top:10px">
+        <legend>Free public feed URL</legend>
+        <p id="server-status" class="hint">Feed server: stopped</p>
+        <div class="row">
+          <button id="server-toggle-btn">Start feed server</button>
+          <span class="hint">Port in Settings</span>
+          <input id="local-feed-url" type="text" readonly style="flex:1">
+          <button id="copy-local-btn">Copy local URL</button>
+        </div>
+        <p id="tunnel-status" class="hint">Cloudflare Tunnel: not running (local URL only works on this PC).</p>
+        <div class="row">
+          <button id="tunnel-btn" class="primary">Start FREE Cloudflare tunnel</button>
+          <button id="copy-install-btn">Copy install command</button>
+        </div>
+        <div class="row">
+          <input id="public-feed-url" type="text" readonly placeholder="Public feed URL appears here after the tunnel starts, e.g. https://…trycloudflare.com/podcast.xml" style="flex:1">
+          <button id="copy-public-btn">Copy public URL</button>
+          <button id="open-feed-folder-btn">Open feed folder</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="rebuild-feed-btn">Rebuild podcast.xml</button>
+          <span class="hint">Regenerate the local RSS feed from the episode library.</span>
+        </div>
+        <p class="hint">Quick tunnels are free but the hostname changes each restart — if it changes, paste the new URL in
+        Spotify (Settings → RSS feed). For a permanent free URL, use a named tunnel with a free Cloudflare account + your
+        domain, or upload the feed folder to Cloudflare R2 (10 GB free). See README.</p>
+      </fieldset>
+      </details>
+
+      <div class="section-head">
+        <span><b>Episodes in the feed</b></span>
+      </div>
+      <progress id="podcast-progress" value="0" max="100"></progress> <span class="hint" id="podcast-progress-label"></span>
+      <table id="episodes-table">
+        <thead><tr><th>Title</th><th style="width:170px">Exported</th><th style="width:92px">Duration</th><th style="width:104px">Size</th><th style="width:135px">Spotify</th><th style="width:270px">Action</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- ======================= PAGE 4: YOUTUBE ======================= -->
+    <section id="page-youtube" class="page">
+      <h2>4 · YouTube Premieres</h2>
+      <p class="hint">Videos posted from the Fetch page appear here with their upload status.
+      One premiere per day at 7:00 PM — pushes automatically claim the next free evening.</p>
+      <div class="section-head">
+        <span><b>Upload queue</b></span>
+        <span class="row"><button id="refresh-youtube-btn">Refresh</button></span>
+      </div>
+      <table id="youtube-queue-table">
+        <thead><tr><th>Video</th><th style="width:210px">Premiere slot</th><th style="width:150px">Status</th><th style="width:230px">Action</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="youtube-queue-empty" class="hint">No YouTube uploads yet. Download a video on the Fetch page, then click “Post to YouTube”.</p>
+    </section>
+
+    <!-- ======================= PAGE 5: SETTINGS ======================= -->
+    <section id="page-settings" class="page">
+      <h2>5 · Settings</h2>
+      <p class="hint">Set these once — the everyday pages (Fetch, Review, Podcast, YouTube) use them automatically.</p>
+
+      <fieldset>
+        <legend>Facebook &amp; scan defaults</legend>
+        <p class="hint">Defaults already use the signed-in LifeStream profile. Only change these if scanning
+        asks for a Facebook login: pick the browser/profile where you’re logged in (e.g. church profile
+        <b>Profile 4</b>), or export <b>cookies.txt</b> from that profile and paste its path. Very new Chrome
+        versions may block direct cookie import (“DPAPI” error) — the cookies.txt file always works.
+        Public single links usually need no login at all.</p>
+        <div class="grid-form">
+          <label for="page-url">Page URL</label>
+          <input id="page-url" type="url" value="https://www.facebook.com/LifeInChristSanPablo">
+          <label for="cookie-source">Facebook login (cookies)</label>
+          <div class="row">
+            <select id="cookie-source">
+              <option value="none">None (try public / pasted links)</option>
+              <option value="chrome">Chrome (logged-in session)</option>
+              <option value="edge">Edge (logged-in session)</option>
+              <option value="firefox">Firefox (logged-in session)</option>
+              <option value="scheduler">LifeStream Playwright profile (AI video scheduler)</option>
+              <option value="file">Cookies file (cookies.txt)</option>
+            </select>
+            <input id="cookies-file" type="text" placeholder="C:\\path\\to\\cookies.txt (only for “Cookies file”)" style="flex:1">
+            <input id="cookie-profile" type="text" placeholder="Browser profile e.g. Profile 4 (blank = default)" style="width:230px">
+            <button id="church-profile-btn" type="button">Use church profile (Profile 4)</button>
+          </div>
+          <label for="scan-limit">How many videos</label>
+          <div class="row">
+            <input id="scan-limit" type="number" min="1" max="100" value="10" style="width:90px">
+          </div>
+          <label for="scan-days">Scan last (days)</label>
+          <div class="row">
+            <input id="scan-days" type="number" min="1" max="90" value="7" style="width:90px">
+            <span class="hint">Scanning automatically includes only videos from the last 7 days by default.</span>
+          </div>
+          <label></label><label class="check"><input id="auto-fetch-check" type="checkbox" checked> Automatically fetch new videos every 12 hours <span class="hint">(background scan while the app runs; downloads stay manual)</span></label>
+          <label></label><button id="save-scan-settings-btn" class="primary">Save scan settings</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Export &amp; transcription defaults</legend>
+        <div class="grid-form">
+          <label></label><label class="check"><input id="loudnorm-check" type="checkbox" checked> Normalize podcast loudness (−16 LUFS) <span class="hint">(audio exports)</span></label>
+          <label for="bitrate-select">MP3 bitrate (audio fallback)</label>
+          <select id="bitrate-select"><option>96k</option><option selected>128k</option><option>192k</option></select>
+          <label for="whisper-model-select">Whisper model</label>
+          <select id="whisper-model-select"><option>tiny</option><option>base</option><option selected>small</option><option>medium</option><option>large-v3</option></select>
+        </div>
+        <p class="hint">Whisper models download once into <code>data\models\</code> on first transcription
+        (tiny ≈75 MB, base ≈140 MB, small ≈490 MB). Accurate/Fast trim stays on the Review page per export.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Show settings (written into the RSS feed)</legend>
+        <div class="grid-form">
+          <label for="pod-title">Show title</label><input id="pod-title" type="text">
+          <label for="pod-author">Author / show owner</label><input id="pod-author" type="text">
+          <label for="pod-desc">Description</label><textarea id="pod-desc" rows="3"></textarea>
+          <label for="pod-site">Website (Facebook page)</label><input id="pod-site" type="url">
+          <label for="pod-lang">Language</label>
+          <select id="pod-lang"><option>en-PH</option><option>en-US</option><option>en</option><option>tl-PH</option></select>
+          <label for="pod-cat">iTunes category</label><input id="pod-cat" type="text">
+          <label for="pod-subcat">Sub-category</label><input id="pod-subcat" type="text">
+          <label for="pod-image">Cover image URL</label><input id="pod-image" type="url" placeholder="https://… square JPG/PNG, 1400×1400+ recommended">
+          <label></label><label class="check"><input id="pod-explicit" type="checkbox"> Mark show as explicit</label>
+          <label></label><button id="save-show-btn" class="primary">Save show settings &amp; rebuild feed</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>AI title suggestions — free LLM options (optional)</legend>
+        <div class="row" style="margin-bottom:10px">
+          <span class="hint">Pick a free preset, then Save show settings:</span>
+          <button type="button" class="preset-btn" data-base="https://generativelanguage.googleapis.com/v1beta/openai" data-model="gemini-2.5-flash">Gemini free API</button>
+          <button type="button" class="preset-btn" data-base="http://localhost:11434/v1" data-model="llama3.1">Ollama local (no login)</button>
+          <button type="button" class="preset-btn" data-base="https://api.groq.com/openai/v1" data-model="llama-3.3-70b-versatile">Groq free API</button>
+        </div>
+        <div class="grid-form">
+          <label></label><label class="check"><input id="ddg-enabled" type="checkbox" checked> DuckDuckGo AI — free, no login/API (tried first)</label>
+          <label></label><label class="check"><input id="llm-enabled" type="checkbox"> Use an LLM for titles (otherwise local suggestions from the transcript)</label>
+          <label for="llm-key">API key (blank for Ollama/Pollinations)</label><input id="llm-key" type="password" placeholder="Paste your free Gemini API key here (stored only on this PC)">
+          <label for="llm-model">LLM model</label><input id="llm-model" type="text" placeholder="gemini-2.5-flash">
+          <label for="llm-base">LLM base URL</label><input id="llm-base" type="text" placeholder="https://generativelanguage.googleapis.com/v1beta/openai">
+        </div>
+        <p class="hint"><b>No Claude sign-in needed for these.</b> Gemini: get a free key at aistudio.google.com → “Create API key” (sign in with Google once, no billing) and paste it above. Ollama: install from ollama.com + <code>ollama pull llama3.1</code> — fully local/offline, no account. Groq: free API key from console.groq.com (generous free tier). Transcripts are generated locally with Whisper; only title-suggestion excerpts go to the chosen LLM, if enabled. (Claude chat via <code>claude_titles.py --login</code> remains an alternative.)</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Podcast feed server</legend>
+        <div class="grid-form">
+          <label for="server-port">Local feed port</label>
+          <input id="server-port" type="number" min="1024" max="65535" style="width:120px">
+        </div>
+        <p class="hint">Start/stop, tunnel and public URL controls live on the Podcast page. Changing the port applies on next server start.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Submit to Spotify via RSS (once, alternative)</legend>
+        <ol class="steps">
+          <li>Start the feed server on the Podcast page, then start the free Cloudflare tunnel there.</li>
+          <li>Copy the public feed URL (<code>https://…trycloudflare.com/podcast.xml</code>).</li>
+          <li>Open <code>https://creators.spotify.com/home/show/2kLjfd8FW6i3qin2Fcq3ot</code></li>
+          <li>Go to Settings → Podcast RSS feed, paste the public URL, save.</li>
+          <li>Spotify imports current episodes, then checks the feed regularly for new ones. Keep this app
+          (server + tunnel) running while Spotify fetches; long preachings take a while to download.</li>
+        </ol>
+        <p class="hint">Note: shows already hosted by Spotify for Creators can’t switch to an external RSS feed
+        (only redirect away from Spotify). For this show, uploading trimmed video episodes with
+        <code>spotify_upload.py</code> is the supported path.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Storage management</legend>
+        <p class="hint">Automatic cleanup: a cleared Fetch video’s file is deleted <b>2 days</b> after clearing;
+        a published podcast episode’s local file is deleted <b>3 days</b> after publishing on Spotify
+        (the episode stays Published on Spotify). Scheduled deletions can be cancelled/postponed below.</p>
+        <div id="storage-summary" class="hint">Loading storage…</div>
+        <div id="storage-pending" style="margin-top:8px"></div>
+        <div class="row" style="margin-top:8px">
+          <button id="storage-purge-btn">Delete due files now</button>
+          <span class="hint">Runs the cleanup sweep immediately.</span>
+        </div>
+      </fieldset>
+    </section>
+
+    <div class="log-head row">
+      <span><b>Activity log</b></span><span style="flex:1"></span>
+      <button id="clear-log-btn">Clear</button>
+    </div>
+    <div id="log-panel"></div>
+  </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
