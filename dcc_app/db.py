@@ -150,7 +150,7 @@ class Database:
         q = "SELECT * FROM videos"
         if downloaded_only:
             q += " WHERE local_path != ''"
-        q += " ORDER BY COALESCE(NULLIF(updated_at,''), created_at) DESC, id DESC"
+        q += " ORDER BY created_at DESC, id DESC"  # newest fetched first
         with self._connect() as conn:
             return [dict(r) for r in conn.execute(q).fetchall()]
 

@@ -42,7 +42,7 @@ It runs quietly on the church media computer. No terminal windows, no complicate
 ## The team's daily routine
 
 1. **Open the app** (see “Install the app window” below — no browser tab needed).
-2. **Fetch page:** new Facebook videos appear automatically. Tick new ones → **Download ticked videos**.
+2. **Fetch page:** new Facebook videos appear automatically, newest first. Click **Download** on each one you need.
 3. **Post to YouTube** on a downloaded video → it premieres at the next free 7:00 PM slot. (One premiere per day — the app keeps the queue.)
 4. **Proceed to review** on the preaching you want as a podcast:
    - Set the **IN** and **OUT** points (drag on the waveform, or press **I** / **O**).

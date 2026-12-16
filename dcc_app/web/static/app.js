@@ -321,7 +321,8 @@ function renderVideos(videos) {
   const grid = $("library-grid");
   if (!grid) return;
   const q = (($("library-filter") || {}).value || "").trim().toLowerCase();
-  const list = (videos || []).filter(v => !q || (v.title || "").toLowerCase().includes(q));
+  const list = (videos || []).filter(v => !q || (v.title || "").toLowerCase().includes(q))
+    .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")) || (Number(b.id) - Number(a.id)));
   grid.innerHTML = "";
   const empty = $("library-empty");
   if (empty) {
@@ -349,12 +350,9 @@ function renderVideos(videos) {
       b.className = "status-pill st-scheduled"; b.textContent = "Downloaded";
       topRow.appendChild(b);
     } else {
-      const lab = document.createElement("label"); lab.className = "check";
-      const chk = document.createElement("input");
-      chk.type = "checkbox"; chk.value = v.id; chk.className = "found-check";
-      const txt = document.createElement("span"); txt.textContent = "Download";
-      lab.append(chk, txt);
-      topRow.appendChild(lab);
+      const b = document.createElement("span");
+      b.className = "status-pill st-draft"; b.textContent = "New";
+      topRow.appendChild(b);
     }
     const title = document.createElement("div"); title.className = "vc-title"; title.textContent = v.title || "(untitled)";
     const meta = document.createElement("div"); meta.className = "vc-meta";
@@ -523,22 +521,7 @@ $("clear-found-btn").addEventListener("click", async () => {
     await refreshLists();
   } catch (e) { showFetchError(e.message); }
 });
-$("download-btn").addEventListener("click", async () => {
-  const ids = [...document.querySelectorAll(".found-check:checked")].map((c) => Number(c.value));
-  if (!ids.length) { showFetchError("Tick at least one video in the “Videos found” list first."); return; }
-  $("download-btn").disabled = true; $("cancel-download-btn").disabled = false;
-  hideFetchError();
-  try {
-    const { job_id } = await api("/api/downloads", { method: "POST", body: { video_ids: ids } });
-    activeDownloadJob = job_id;
-    const result = await pollJob(job_id, $("fetch-progress"));
-    log(`Downloaded ${result.count} video(s).`);
-    await refreshLists();
-  } catch (e) { log("Download problem: " + e.message); showFetchError(e.message); await refreshLists(); }
-  finally {
-    $("download-btn").disabled = false; $("cancel-download-btn").disabled = true; activeDownloadJob = null;
-  }
-});
+/* Bulk ticked-download removed: each card has its own Download button (downloadSingle). */
 $("cancel-download-btn").addEventListener("click", async () => {
   if (activeDownloadJob) { await api(`/api/jobs/${activeDownloadJob}/cancel`, { method: "POST", body: {} }); log("Cancel requested…"); }
 });
@@ -817,7 +800,7 @@ $("export-btn").addEventListener("click", async () => {
   if (!title) { alert("Enter a video/episode title first."); return; }
   const wantVideo = false; // Review is podcast-only now; exact-video YouTube posting lives on the Fetch page
   const wantAudio = $("include-audio-check").checked;
-  if (!wantVideo && !wantAudio) { alert("Tick Podcast MP3 first."); return; }
+  if (!wantVideo && !wantAudio) { alert("Enable the podcast video (MP4) option first."); return; }
   const accurate = $("accurate-radio").checked;
   if (!lastTrim || lastTrim.videoId !== currentVideo.id ||
       Math.abs(lastTrim.inPt - tl.inPt) > 0.01 || Math.abs(lastTrim.outPt - tl.outPt) > 0.01 ||
